@@ -12,12 +12,31 @@ The calculator generates personalized loan repayment plans that:
 
 ## Solution Architecture
 
+### Interface-Driven Extensibility Design
+
+This solution follows **SOLID principles** with an interface-driven architecture that allows for easy extension and customization:
+
+#### Core Interfaces
+
+1. **`LoanCalculatorService`** - Main service contract for loan calculations
+2. **`InstallmentCalculator`** - Pluggable strategy for calculating individual installments
+3. **`OptimizationStrategy`** - Pluggable strategy for selecting optimal loan plans
+
+#### Implementations
+
+- **`LoanCalculator`** - Main implementation with dependency injection
+- **`SimpleInterestCalculator`** - Basic simple interest calculation
+- **`MaximizeLoanTermStrategy`** - Maximizes loan term (default requirement)
+- **`MinimizeTotalCostStrategy`** - Minimizes total interest cost
+- **`BalancedStrategy`** - Balances between term length and cost (60/40 weighting)
+
 ### Core Components
 
 1. **`Installment`** - Represents a single monthly payment
 2. **`LoanPlan`** - Complete repayment schedule with all installments
 3. **`LoanCalculator`** - Core algorithm for finding optimal plans
 4. **`LoanCalculatorDemo`** - Demo application with sample data
+5. **`ExtensibilityDemo`** - Demo showcasing different strategies
 
 ### Key Features
 
@@ -26,6 +45,9 @@ The calculator generates personalized loan repayment plans that:
 - ✅ **Optimal algorithm** - Tries longest terms first
 - ✅ **Remainder handling** - Last installment absorbs rounding differences
 - ✅ **Extensive unit tests** - 100% coverage of business logic
+- ✅ **Interface-driven design** - Easy to extend with new strategies
+- ✅ **Dependency injection** - Testable and maintainable components
+- ✅ **SOLID principles** - Production-ready architecture
 
 ## Eclipse Setup Instructions
 
@@ -58,8 +80,16 @@ loan-calculator/
 ├── src/main/java/
 │   └── com/tamara/loan/
 │       ├── LoanCalculatorDemo.java
+│       ├── ExtensibilityDemo.java
 │       ├── calculator/
-│       │   └── LoanCalculator.java
+│       │   ├── LoanCalculator.java
+│       │   ├── LoanCalculatorService.java (interface)
+│       │   ├── InstallmentCalculator.java (interface)
+│       │   ├── OptimizationStrategy.java (interface)
+│       │   ├── SimpleInterestCalculator.java
+│       │   ├── MaximizeLoanTermStrategy.java
+│       │   ├── MinimizeTotalCostStrategy.java
+│       │   └── BalancedStrategy.java
 │       └── model/
 │           ├── Installment.java
 │           └── LoanPlan.java
@@ -166,6 +196,54 @@ for (Installment installment : installments) {
         installment.getInstallmentNumber(),
         installment.getPrincipalPayment(),
         installment.getInterestAmount());
+}
+```
+
+### Using Different Optimization Strategies
+
+The interface-driven design allows you to easily switch between different optimization strategies:
+
+```java
+// Strategy 1: Maximize Loan Term (Default)
+LoanCalculatorService calculator1 = new LoanCalculator(
+    new SimpleInterestCalculator(), 
+    new MaximizeLoanTermStrategy()
+);
+
+// Strategy 2: Minimize Total Cost
+LoanCalculatorService calculator2 = new LoanCalculator(
+    new SimpleInterestCalculator(), 
+    new MinimizeTotalCostStrategy()
+);
+
+// Strategy 3: Balanced Approach (60% term, 40% cost)
+LoanCalculatorService calculator3 = new LoanCalculator(
+    new SimpleInterestCalculator(), 
+    new BalancedStrategy()
+);
+
+// Strategy 4: Default (uses MaximizeLoanTermStrategy)
+LoanCalculatorService calculator4 = new LoanCalculator();
+```
+
+### Creating Custom Strategies
+
+You can easily create your own optimization strategy by implementing the `OptimizationStrategy` interface:
+
+```java
+public class CustomStrategy implements OptimizationStrategy {
+    @Override
+    public LoanPlan selectOptimalPlan(List<LoanPlan> validPlans, 
+                                     BigDecimal loanAmount,
+                                     BigDecimal maxAllowableInterest) {
+        // Your custom logic here
+        return bestPlan;
+    }
+    
+    @Override
+    public String getStrategyName() {
+        return "Custom Strategy";
+    }
 }
 ```
 
